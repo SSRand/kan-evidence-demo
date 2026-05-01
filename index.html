@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KAN Full Text Dynamic Paper Demo</title>
+    <link rel="stylesheet" href="site/styles.css">
+  </head>
+  <body>
+    <main class="app-shell fulltext-shell">
+      <section class="hero fulltext-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Evidence AI demo · full text prototype</p>
+          <h1>KAN as a dynamic paper, not just a PDF.</h1>
+          <p>
+            This prototype keeps the original KAN paper readable while inserting
+            a live model artifact into the argument. The goal is to show
+            collaborators what a full Evidence-style AI paper can feel like:
+            prose, figures, equations, and executable visual evidence on one page.
+          </p>
+        </div>
+        <div class="hero-figure">
+          <img src="content/assets/figs/flowchart.png" alt="KAN paper flowchart">
+        </div>
+      </section>
+
+      <section class="reader-map">
+        <div>
+          <span>Interactive thesis</span>
+          <strong>Edge functions become readable objects.</strong>
+        </div>
+        <div>
+          <span>Article mode</span>
+          <strong>Full arXiv source converted from TeX.</strong>
+        </div>
+        <div>
+          <span>Demo mode</span>
+          <strong>Precomputed examples plus local live training.</strong>
+        </div>
+      </section>
+
+      <section class="demo-dock" id="interactive-demo">
+        <header class="section-intro">
+          <p class="eyebrow">Interactive insert</p>
+          <h2>Scrub the KAN training artifact before reading the full paper.</h2>
+          <p>
+            The block below is reused from the focused demo. It can sit inside a
+            methods section, next to an interpretability result, or after the
+            abstract as an immediate proof-of-concept.
+          </p>
+        </header>
+
+        <section class="control-band" aria-label="KAN stage controls">
+          <div>
+            <label for="exampleSelect">Example target</label>
+            <select id="exampleSelect"></select>
+          </div>
+          <div>
+            <label for="stageSelect">Stage</label>
+            <select id="stageSelect"></select>
+          </div>
+          <div>
+            <label for="stageSlider">Scrub</label>
+            <input id="stageSlider" type="range" min="0" max="0" step="1" value="0">
+          </div>
+          <button id="playButton" type="button">Play</button>
+          <div class="status-pill" id="statusPill">Artifacts pending</div>
+        </section>
+
+        <section class="function-lab" aria-label="Live KAN training controls">
+          <div>
+            <label for="functionInput">Target function f(x, y)</label>
+            <textarea id="functionInput" spellcheck="false"></textarea>
+            <p>
+              Supported: x, y, pi, e, +, -, *, /, ** and
+              sin/cos/tan/tanh/exp/log/sqrt/abs. Use the local server for live training.
+            </p>
+          </div>
+          <div class="function-preview">
+            <label>Target preview</label>
+            <div class="mini-plot-stack">
+              <canvas id="functionPreviewCanvas" width="300" height="180"></canvas>
+              <canvas id="functionPreviewCurveCanvas" width="300" height="180"></canvas>
+            </div>
+          </div>
+          <button id="trainButton" type="button">Train live</button>
+          <div class="status-pill function-status" id="functionStatus">Examples are precomputed.</div>
+        </section>
+
+        <section class="metric-strip" aria-label="Stage metrics">
+          <div>
+            <span>Grid</span>
+            <strong id="gridMetric">-</strong>
+          </div>
+          <div>
+            <span>Width</span>
+            <strong id="widthMetric">-</strong>
+          </div>
+          <div>
+            <span>Test RMSE</span>
+            <strong id="rmseMetric">-</strong>
+          </div>
+          <div>
+            <span>Max residual</span>
+            <strong id="maxResidualMetric">-</strong>
+          </div>
+        </section>
+
+        <section class="visual-grid">
+          <article class="panel">
+            <header>
+              <h2>Target function</h2>
+              <span>heatmap + surface curves</span>
+            </header>
+            <div class="plot-stack">
+              <canvas id="truthCanvas" width="420" height="300"></canvas>
+              <canvas id="truthCurveCanvas" width="420" height="300"></canvas>
+            </div>
+          </article>
+          <article class="panel">
+            <header>
+              <h2>KAN prediction</h2>
+              <span id="predictionCaption">-</span>
+            </header>
+            <div class="plot-stack">
+              <canvas id="predCanvas" width="420" height="300"></canvas>
+              <canvas id="predCurveCanvas" width="420" height="300"></canvas>
+            </div>
+          </article>
+          <article class="panel">
+            <header>
+              <h2>Residual</h2>
+              <span>prediction - target curves</span>
+            </header>
+            <div class="plot-stack">
+              <canvas id="residualCanvas" width="420" height="300"></canvas>
+              <canvas id="residualCurveCanvas" width="420" height="300"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section class="analysis-grid">
+          <article class="panel graph-panel">
+            <header>
+              <h2>Learned edge functions</h2>
+              <span>official pykan model.plot()</span>
+            </header>
+            <div class="graph-frame">
+              <img id="graphImage" alt="pykan graph visualization">
+            </div>
+          </article>
+          <article class="panel">
+            <header>
+              <h2>Loss trace</h2>
+              <span>offline training artifact</span>
+            </header>
+            <canvas id="lossCanvas" width="520" height="330"></canvas>
+          </article>
+        </section>
+
+        <section class="formula-band">
+          <div>
+            <p class="eyebrow">Symbolic readout</p>
+            <h2>From graph to formula</h2>
+          </div>
+          <pre id="formulaBox">Run artifact generation to populate pykan output.</pre>
+        </section>
+      </section>
+
+      <section class="article-layout" id="full-paper">
+        <aside class="article-nav">
+          <p class="eyebrow">Paper map</p>
+          <nav id="articleToc"></nav>
+        </aside>
+        <div id="articleMount" class="article-mount">Loading converted paper...</div>
+      </section>
+    </main>
+
+    <script src="content/artifacts/kan/examples.js"></script>
+    <script src="content/artifacts/kan/artifacts.js"></script>
+    <script src="content/article.js"></script>
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [["\\(", "\\)"]],
+          displayMath: [["\\[", "\\]"]],
+          processEscapes: true
+        },
+        svg: { fontCache: "global" }
+      };
+    </script>
+    <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <script src="site/fulltext.js"></script>
+    <script src="site/app.js"></script>
+  </body>
+</html>
